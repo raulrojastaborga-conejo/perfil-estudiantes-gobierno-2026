@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03T15:12:18.516213+00:00",
+  "updated_at": "2026-12-04T13:28:08.577371+00:00",
   "mode": "diagnostic_only",
   "sources": [
     {
@@ -37,11 +37,11 @@
       "robots_allowed": true,
       "ok": true,
       "summary": {
-        "line_count": 105,
+        "line_count": 106,
         "keywords": [
           {
             "keyword": "fixture",
-            "count": 4
+            "count": 5
           },
           {
             "keyword": "schedule",
