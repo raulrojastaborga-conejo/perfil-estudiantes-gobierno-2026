@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-08T02:11:20.527607+00:00",
+  "checked_at": "2026-12-08T18:39:12.011936+00:00",
   "ok": true,
   "message": "Consulta completada y compactada.",
   "status_code": 200,
@@ -14,19 +14,19 @@
     "Content-Type": "application/json; charset=utf-8",
     "Content-Length": "3",
     "Connection": "close",
-    "Date": "Tue, 08 Dec 2026 02:11:20 GMT",
-    "X-Amzn-Trace-Id": "Root=1-6b176748-74e19ba00f21ff341afb0a91;Parent=03eb554fe1e98c8b;Sampled=0;Lineage=1:92ec0d90:0",
-    "x-amzn-RequestId": "42661ede-bc5c-471c-b498-9ec8d9d5ca4c",
+    "Date": "Tue, 08 Dec 2026 18:39:11 GMT",
+    "X-Amzn-Trace-Id": "Root=1-6b184ecf-590008ca23b968cf0de835f3;Parent=62aef17c0992444b;Sampled=0;Lineage=1:92ec0d90:0",
+    "x-amzn-RequestId": "6f733457-5ab3-4a9a-b8e5-1a90653a2987",
     "x-requests-remaining": "500",
     "x-amzn-Remapped-content-length": "3",
     "x-requests-last": "0",
     "x-requests-used": "0",
     "vary": "Accept-Encoding",
     "X-Cache": "Miss from cloudfront",
-    "Via": "1.1 b6cdb2111444305bd4957a473b711ad6.cloudfront.net (CloudFront)",
-    "X-Amz-Cf-Pop": "HIO52-P1",
+    "Via": "1.1 3652ac23a584d2dc9bfe56d6c049e266.cloudfront.net (CloudFront)",
+    "X-Amz-Cf-Pop": "DFW56-P5",
     "Alt-Svc": "h3=\":443\"; ma=86400",
-    "X-Amz-Cf-Id": "R5bfUFPyy6jMHNBx6KpFLS8GPVVgT2Iac_3dGNIQB7LiVOD4MsV96A==",
+    "X-Amz-Cf-Id": "CVu3Y_D-vk7pitYp1-GXeaplUuwAn2CTsynIfykngJRYCybnde0jeA==",
     "Vary": "Accept-Encoding"
   }
 }
