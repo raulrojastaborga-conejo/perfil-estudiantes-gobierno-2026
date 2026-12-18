@@ -319,6 +319,27 @@
       }
       .btns { width:100%; }
     }
+
+    /* Simulación de carga: estilos separados de la exploración curricular. */
+    #simToggle[aria-pressed="true"] { background:var(--facgob-navy); color:#fff; }
+    .semester-sim { margin-top:18px; padding:18px; background:#fff; border:1px solid var(--facgob-line); border-radius:16px; }
+    .semester-sim h2 { margin:0 0 4px; font-size:1.15rem; color:var(--facgob-navy); }
+    .semester-sim h3 { margin:16px 0 6px; font-size:1rem; color:var(--facgob-navy); }
+    .semester-sim p { margin:6px 0; }
+    .semester-sim .sim-head { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:start; justify-content:space-between; }
+    .semester-sim .sim-muted, .sim-instructions { color:var(--facgob-muted); }
+    .sim-instructions { flex-basis:100%; margin:0; }
+    .semester-sim .sim-total { font-weight:700; }
+    .semester-sim .sim-total[data-level="low"] { color:#a52020; }
+    .semester-sim .sim-total[data-level="met"] { color:#146a43; }
+    .semester-sim ul { margin:0; padding:0; list-style:none; }
+    .semester-sim li { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:space-between; align-items:center; padding:8px 0; border-top:1px solid var(--facgob-line); }
+    .semester-sim li .sim-course-label { flex:1 1 15rem; overflow-wrap:anywhere; }
+    .semester-sim .sim-remove { padding:5px 10px; box-shadow:none; }
+    #board[data-sim-mode] .course.dim { opacity:1; }
+    #board[data-sim-mode] .course[data-sim-selected] { outline:3px solid #217449; outline-offset:-3px; }
+    #board[data-sim-mode] .course[data-sim-selected] .credits::after { content:" · En simulación"; font-weight:700; color:#146a43; }
+    #board[data-sim-mode] .course:focus-visible, #simToggle:focus-visible, .semester-sim :focus-visible { outline:3px solid #17538a; outline-offset:2px; }
   </style>
 </head>
 <body>
@@ -341,7 +362,9 @@
       <div class="btns">
         <button class="secondary" id="resetBtn">Limpiar selección</button>
         <button class="secondary" id="allBtn">Vista completa</button>
+        <button type="button" class="secondary" id="simToggle" aria-pressed="false" aria-controls="semesterSim" aria-describedby="simInstructions">Simular semestre</button>
       </div>
+      <p class="sim-instructions" id="simInstructions" hidden>Haz clic en un ramo para agregarlo a tu simulación. Vuelve a hacer clic para quitarlo. Revisa la lista y el total debajo de la malla.</p>
     </section>
 
     <nav class="mobile-tabs" id="mobileTabs" aria-label="Semestres"></nav>
@@ -358,6 +381,20 @@
           <p class="empty">“Ramo/s siguiente/s” muestra estrictamente los ramos que requieren directamente la aprobación del ramo seleccionado.</p>
         </div>
       </aside>
+    </section>
+    <section class="semester-sim" id="semesterSim" aria-labelledby="simTitle" hidden>
+      <div class="sim-head">
+        <div>
+          <h2 id="simTitle">Simulación de semestre</h2>
+          <p class="sim-muted">La simulación solo suma créditos. No verifica requisitos, cupos ni horarios y no inscribe ramos.</p>
+        </div>
+        <button type="button" class="secondary" id="simClear" disabled>Vaciar simulación</button>
+      </div>
+      <p class="sim-total" id="simTotal" data-level="low" role="status" aria-live="polite" aria-atomic="true">0 créditos SCT. Tienes menos de 15 créditos.</p>
+      <p class="sim-muted" id="simUnknown" hidden>Las actividades sin créditos informados no se suman al total.</p>
+      <h3>Ramos seleccionados</h3>
+      <p id="simEmpty">Todavía no seleccionas ramos.</p>
+      <ul id="simList"></ul>
     </section>
   </main>
 
@@ -540,6 +577,103 @@ document.getElementById('allBtn').addEventListener('click', () => {
 });
 renderBoard();
 renderTabs();
+</script>
+
+<script>
+// Mantiene intactos los clics y atajos de la malla cuando el simulador está apagado.
+(() => {
+  const board = document.getElementById('board');
+  const toggle = document.getElementById('simToggle');
+  const guide = document.getElementById('simInstructions');
+  const panel = document.getElementById('semesterSim');
+  const list = document.getElementById('simList');
+  const total = document.getElementById('simTotal');
+  const empty = document.getElementById('simEmpty');
+  const unknown = document.getElementById('simUnknown');
+  const clear = document.getElementById('simClear');
+  const selected = new Set();
+  let active = false;
+
+  function update() {
+    let credits = 0;
+    let unreported = false;
+    for (const card of board.querySelectorAll('.course')) {
+      const picked = selected.has(card.dataset.id);
+      card.toggleAttribute('data-sim-selected', picked);
+      if (active) {
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-pressed', String(picked));
+      } else {
+        card.removeAttribute('role');
+        card.removeAttribute('aria-pressed');
+      }
+    }
+    const items = document.createDocumentFragment();
+    for (const id of selected) {
+      const course = courseById[id];
+      const known = Number.isFinite(course.credits);
+      if (known) credits += course.credits;
+      else unreported = true;
+      const item = document.createElement('li');
+      const label = document.createElement('span');
+      label.className = 'sim-course-label';
+      label.textContent = course.name + (known ? ' (' + course.credits + ' créditos SCT)' : ' (sin créditos informados)');
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'secondary sim-remove';
+      remove.dataset.removeId = id;
+      remove.textContent = 'Quitar';
+      remove.setAttribute('aria-label', 'Quitar ' + course.name);
+      remove.addEventListener('click', () => {
+        const index = Array.from(list.children).indexOf(item);
+        selected.delete(id);
+        update();
+        const buttons = list.querySelectorAll('button');
+        (buttons[Math.min(index, buttons.length - 1)] || toggle).focus();
+      });
+      item.append(label, remove);
+      items.appendChild(item);
+    }
+    list.replaceChildren(items);
+    empty.hidden = selected.size !== 0;
+    unknown.hidden = !unreported;
+    clear.disabled = selected.size === 0;
+    total.dataset.level = credits < 15 ? 'low' : 'met';
+    const status = credits + ' ' + (credits === 1 ? 'crédito SCT.' : 'créditos SCT.') +
+      (credits < 15 ? ' Tienes menos de 15 créditos.' : ' Tienes 15 créditos o más.');
+    if (total.textContent !== status) total.textContent = status;
+  }
+
+  function selectForSimulation(event) {
+    if (!active || (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ')) return;
+    const card = event.target.closest('.course');
+    if (!card || !board.contains(card)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.repeat) return;
+    const id = card.dataset.id;
+    if (selected.has(id)) selected.delete(id);
+    else selected.add(id);
+    update();
+  }
+
+  board.addEventListener('click', selectForSimulation, true);
+  board.addEventListener('keydown', selectForSimulation, true);
+
+  toggle.addEventListener('click', () => {
+    active = !active;
+    toggle.setAttribute('aria-pressed', String(active));
+    panel.hidden = !active;
+    guide.hidden = !active;
+    board.toggleAttribute('data-sim-mode', active);
+    update();
+  });
+  clear.addEventListener('click', () => {
+    selected.clear();
+    update();
+    toggle.focus();
+  });
+})();
 </script>
 </body>
 </html>
