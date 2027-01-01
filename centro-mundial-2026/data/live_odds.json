@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T22:55:53.979898+00:00",
+  "updated_at": "2027-01-01T04:33:00.244104+00:00",
   "source": "API-Football / API-Sports",
   "data": {
     "get": "odds",
@@ -8,7 +8,7 @@
       "season": "2026"
     },
     "errors": {
-      "plan": "Free plans do not have access to this season, try from 2022 to 2024."
+      "plan": "Free plans do not have access to this season, try from 2023 to 2025."
     },
     "results": 0,
     "paging": {
